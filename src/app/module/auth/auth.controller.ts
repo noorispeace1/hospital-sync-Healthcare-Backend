@@ -375,15 +375,7 @@ const googleCallback = catchAsync(async (req: Request, res: Response) => {
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
 
-    let target = "/";
-    if (user?.role === "SUPER_ADMIN" || user?.role === "ADMIN") {
-      target = "/admin";
-    } else if (user?.role === "DOCTOR") {
-      target = "/doctor";
-    } else if (nextPath) {
-      target = nextPath;
-    }
-
+    const target = nextPath || "/";
     return res.redirect(`${frontendOrigin}${target}`);
   } catch (err: any) {
     console.error("[googleCallback] Error:", err);
