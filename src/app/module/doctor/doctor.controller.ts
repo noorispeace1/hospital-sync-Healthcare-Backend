@@ -139,6 +139,34 @@ const getSingleDoctorPublicProfile = catchAsync(
 	},
 );
 
+const updateDoctorStatus = catchAsync(async (req: Request, res: Response) => {
+	const doctorId = req.params.doctorId as string;
+	const { status } = req.body;
+
+	const result = await DoctorServices.updateDoctorStatus(doctorId, status);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message:
+			status === "BLOCKED"
+				? "Doctor Banned Successfully"
+				: "Doctor Unbanned Successfully",
+		data: result,
+	});
+});
+
+const deleteDoctor = catchAsync(async (req: Request, res: Response) => {
+	const doctorId = req.params.doctorId as string;
+
+	const result = await DoctorServices.deleteDoctor(doctorId);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Doctor Deleted Successfully",
+		data: result,
+	});
+});
+
 export const DoctorController = {
 	applyAsDoctor,
 	verifyDoctorEmail,
@@ -148,4 +176,6 @@ export const DoctorController = {
 	getAvailableDoctorByTodaysSchedule,
 	getAllDoctorsListPublic,
 	getSingleDoctorPublicProfile,
+	updateDoctorStatus,
+	deleteDoctor,
 };

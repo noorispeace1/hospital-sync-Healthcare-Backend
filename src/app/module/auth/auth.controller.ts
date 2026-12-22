@@ -161,7 +161,7 @@ const googleLogin = catchAsync(async (req: Request, res: Response) => {
 
   const result = await AuthService.googleLogin(payload);
 
-  const { accessToken, refreshToken } = result;
+  const { accessToken, refreshToken, user } = result;
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -179,10 +179,11 @@ const googleLogin = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "New tokens generated successfully",
+    message: "Google login successful",
     data: {
       accessToken,
       refreshToken,
+      user,
     },
   });
 });

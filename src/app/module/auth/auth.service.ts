@@ -390,68 +390,52 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
     );
   }
 
-  const ifPatientExistWithGoogleAuth = await prisma.user.findUnique({
-    where: {
-      email: googleIdTokenPayload.email,
-      role: Role.PATIENT,
-      googleId: googleIdTokenPayload.sub,
-    },
+  const email = googleIdTokenPayload.email.trim().toLowerCase();
+  const googleSub = googleIdTokenPayload.sub;
+
+  let user = await prisma.user.findUnique({
+    where: { email },
   });
 
-  let user = ifPatientExistWithGoogleAuth;
+  if (user) {
+    if (user.status === UserStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, "User Is Blocked");
+    }
 
-  if (!ifPatientExistWithGoogleAuth) {
-    const ifPatientExistWithCredentials = await prisma.user.findUnique({
-      where: {
-        email: googleIdTokenPayload.email,
+    if (user.isDeleted || user.status === UserStatus.DELETED) {
+      throw new AppError(httpStatus.FORBIDDEN, "User Is Deleted");
+    }
+
+    // Link Google account if not already linked (works for PATIENT, DOCTOR, ADMIN, SUPER_ADMIN)
+    if (user.googleId !== googleSub || !user.emailVerified) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          googleId: googleSub,
+          emailVerified: true,
+        },
+      });
+    }
+  } else {
+    // Google Register (new patient)
+    user = await prisma.user.create({
+      data: {
+        name: googleIdTokenPayload.name,
+        email,
         role: Role.PATIENT,
-        authProvider: AuthProvider.CREDENTIAL,
+        googleId: googleSub,
+        authProvider: AuthProvider.GOOGLE,
+        emailVerified: true,
+        patient: {
+          create: {
+            name: googleIdTokenPayload.name,
+            email,
+          },
+        },
       },
     });
 
-    if (ifPatientExistWithCredentials) {
-      if (!ifPatientExistWithCredentials.emailVerified) {
-        throw new AppError(httpStatus.FORBIDDEN, "Email Not Verified");
-      }
-
-      if (ifPatientExistWithCredentials.status === UserStatus.BLOCKED) {
-        throw new AppError(httpStatus.FORBIDDEN, "User Is Blocked");
-      }
-
-      if (
-        ifPatientExistWithCredentials.isDeleted ||
-        ifPatientExistWithCredentials.status === UserStatus.DELETED
-      ) {
-        throw new AppError(httpStatus.FORBIDDEN, "User Is Deleted");
-      }
-
-      user = await prisma.user.update({
-        where: {
-          id: ifPatientExistWithCredentials.id,
-        },
-
-        data: {
-          googleId: googleIdTokenPayload.sub,
-        },
-      });
-    } else {
-      // Google Register
-      user = await prisma.user.create({
-        data: {
-          name: googleIdTokenPayload.name,
-          email: googleIdTokenPayload.email,
-          role: Role.PATIENT,
-          googleId: googleIdTokenPayload.sub,
-          authProvider: AuthProvider.GOOGLE,
-          emailVerified: true,
-          patient: {
-            create: {
-              name: googleIdTokenPayload.name,
-              email: googleIdTokenPayload.email,
-            },
-          },
-        },
-      });
+    try {
       const tempatePath = path.join(
         process.cwd(),
         "src/app/templates/patient-welcome-email.ejs",
@@ -467,23 +451,11 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
         from: config.email_sender,
         to: user.email,
         subject: "Welcome To PH Healthcare System",
-        // text : `Your OTP is ${otp}`
-        // html: `<h1>Your OTP is ${otp}</h1>`
         html,
       });
+    } catch (mailError) {
+      console.error("[googleLogin] Failed to send welcome email:", mailError);
     }
-  }
-
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND, "User Not Found");
-  }
-
-  if (user.status === UserStatus.BLOCKED) {
-    throw new AppError(httpStatus.FORBIDDEN, "User Is Blocked");
-  }
-
-  if (user.isDeleted || user.status === UserStatus.DELETED) {
-    throw new AppError(httpStatus.FORBIDDEN, "User Is Deleted");
   }
 
   const jwtPayload = {
@@ -508,6 +480,12 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
   return {
     accessToken,
     refreshToken,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
   };
 };
 

@@ -40,6 +40,18 @@ router.get(
 );
 
 router.patch(
+	"/status/:doctorId",
+	auth(Role.ADMIN, Role.SUPER_ADMIN),
+	DoctorController.updateDoctorStatus,
+);
+
+router.delete(
+	"/:doctorId",
+	auth(Role.ADMIN, Role.SUPER_ADMIN),
+	DoctorController.deleteDoctor,
+);
+
+router.patch(
 	"/update-my-profile",
 	auth(Role.DOCTOR),
 	validateRequest(UpdateDoctorProfileValidationZodSchema),
