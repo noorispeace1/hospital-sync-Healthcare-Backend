@@ -58,19 +58,22 @@ router.patch(
 	DoctorController.updateDoctorProfile,
 );
 
-// Public doctor-discovery routes (no auth) — meant for patients browsing before login.
+// Protected doctor-discovery routes (JWT required)
 router.get(
 	"/public/available-today",
+	auth(Role.PATIENT, Role.DOCTOR, Role.ADMIN, Role.SUPER_ADMIN),
 	DoctorController.getAvailableDoctorByTodaysSchedule,
 );
 
 router.get(
 	"/public/all-doctors",
+	auth(Role.PATIENT, Role.DOCTOR, Role.ADMIN, Role.SUPER_ADMIN),
 	DoctorController.getAllDoctorsListPublic,
 );
 
 router.get(
 	"/public/:doctorId",
+	auth(Role.PATIENT, Role.DOCTOR, Role.ADMIN, Role.SUPER_ADMIN),
 	DoctorController.getSingleDoctorPublicProfile,
 );
 

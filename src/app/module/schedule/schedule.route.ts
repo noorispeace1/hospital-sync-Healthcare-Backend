@@ -29,7 +29,11 @@ router.get(
     ScheduleController.getAllSchedules,
 );
 
-router.get("/todays-schedule", ScheduleController.getTodaysSchedules);
+router.get(
+    "/todays-schedule",
+    auth(Role.PATIENT, Role.DOCTOR, Role.ADMIN, Role.SUPER_ADMIN),
+    ScheduleController.getTodaysSchedules,
+);
 
 router.patch(
     "/update-schedule/:scheduleId",
