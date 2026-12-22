@@ -10,4 +10,5 @@ yarn.lock
 package-lock.json
 pnpm-workspace.yaml
 .vercel
-config.bat
+.env
+.env.*

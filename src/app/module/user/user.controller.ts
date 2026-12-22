@@ -19,7 +19,6 @@ const uploadProfileImage = catchAsync(async (req: Request, res: Response) => {
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
-		message: "New tokens generated successfully",
 		message: "Profile image uploaded successfully",
 		data: result,
 	});

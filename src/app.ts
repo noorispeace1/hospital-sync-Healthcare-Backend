@@ -23,9 +23,24 @@ import { ChatRoutes } from "./app/module/chat/chat.route";
 
 const app: Application = express();
 
+const allowedOrigins = (config.frontend_url || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: config.frontend_url,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (
+        allowedOrigins.length === 0 ||
+        allowedOrigins.includes(normalized)
+      ) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   }),
 );
