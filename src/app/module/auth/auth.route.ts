@@ -54,6 +54,8 @@ router.get(
 );
 router.post("/refresh-token", AuthController.refreshToken);
 router.post("/google", AuthController.googleLogin);
+router.get("/google/redirect", AuthController.googleRedirect);
+router.get("/google/callback", AuthController.googleCallback);
 router.post(
   "/forgot-password",
   validateRequest(UserValidation.ForgotPasswordZodSchema),
