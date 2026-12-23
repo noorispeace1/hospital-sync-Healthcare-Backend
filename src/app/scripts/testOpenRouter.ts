@@ -8,7 +8,7 @@ const main = async() =>{
     console.log("First 5 numbers:", vector.slice(0,5))
 
     const reply = await chatModel.invoke(
-        "Say hello to PH Healthcare."
+        "Say hello to Sync Healthcare."
     )
 
     console.log("Chat reply: ", reply.content)

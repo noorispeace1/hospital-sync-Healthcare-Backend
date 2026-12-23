@@ -58,7 +58,7 @@ const createPrescription = async (payload : ICreatePrescriptionPayload, user : R
 
     //pdf contents
 
-    pdfDocument.fontSize(20).text("PH Healthcare System", { align: "center" });
+    pdfDocument.fontSize(20).text("Sync Healthcare System", { align: "center" });
     pdfDocument.fontSize(14).text("Prescription", { align: "center" });
     pdfDocument.moveDown(2);
 
@@ -132,7 +132,7 @@ const createPrescription = async (payload : ICreatePrescriptionPayload, user : R
     await transporter.sendMail({
         from: config.email_sender,
         to: appointment.patient.email,
-        subject: "Your Prescription - PH Healthcare System",
+        subject: "Your Prescription - Sync Healthcare System",
         text: "Please find your prescription attached.",
         attachments: [
             {
