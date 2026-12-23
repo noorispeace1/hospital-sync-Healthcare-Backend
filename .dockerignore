@@ -1,0 +1,17 @@
+node_modules
+dist
+.tmp
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+docs
+README.md
+FRONTEND_PLAN.md
+Project Requirements.md
+L2B7 Ph-Healthcare.postman_collection.json
+Doctor-Finding Chatbot Architecture.png
+Dockerfile
+.dockerignore

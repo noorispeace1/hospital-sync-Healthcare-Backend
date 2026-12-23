@@ -27,8 +27,8 @@ const isConfigMissing =
 	!config.redis_host || !config.redis_port || Number.isNaN(Number(config.redis_port));
 
 const rawClient = createClient({
-	username: config.redis_user,
-	password: config.redis_password,
+	...(config.redis_user ? { username: config.redis_user } : {}),
+	...(config.redis_password ? { password: config.redis_password } : {}),
 	socket: {
 		host: config.redis_host,
 		port: Number(config.redis_port),

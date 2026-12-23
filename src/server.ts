@@ -29,15 +29,20 @@ const main = async () => {
     await transporter.verify();
     console.log("Nodemailer Connected Successfully.");
 
-    await seedSuperAdmin();
-    await seedTesterAdmin();
-    await seedTesterDoctor();
-    // await reindexAllDoctors();
-    await deleteUnverifiedDoctors();
-    await reindexDoctorEmbeddings();
+    if (process.env.RUN_SEEDS !== "false") {
+      await seedSuperAdmin();
+      await seedTesterAdmin();
+      await seedTesterDoctor();
+    }
+
+    if (process.env.ENABLE_CRON !== "false") {
+      await deleteUnverifiedDoctors();
+      await reindexDoctorEmbeddings();
+    }
 
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      const instance = process.env.INSTANCE_NAME || "backend";
+      console.log(`[${instance}] Server is running on port ${PORT}`);
     });
   } catch (error) {
     console.error("Error starting the server:", error);
