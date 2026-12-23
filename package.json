@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsup",
-    "start": "node dist/server.js",
+    "dev": "node init && tsx watch src/server.ts",
+    "build": "node init && prisma generate && tsup",
+    "start": "node init && node dist/server.js",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "seed:doctors": "tsx src/app/utils/seedDoctors.ts",

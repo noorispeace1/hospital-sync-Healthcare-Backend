@@ -1,3 +1,4 @@
+import os from "os";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, {
@@ -78,6 +79,17 @@ app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
     console.log(error);
     next(error);
   }
+});
+
+// Lightweight health check for Docker & Nginx load balancer
+app.get("/health", (_req: Request, res: Response) => {
+  res.status(httpStatus.OK).json({
+    success: true,
+    status: "ok",
+    instance: process.env.INSTANCE_NAME || os.hostname(),
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Basic route
