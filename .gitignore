@@ -12,3 +12,4 @@ pnpm-workspace.yaml
 .vercel
 .env
 .env.*
+!.env.example
